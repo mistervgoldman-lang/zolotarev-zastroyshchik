@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mistervgoldman-lang.github.io/pastuhova-zastroyshchik/sitemap.xml
