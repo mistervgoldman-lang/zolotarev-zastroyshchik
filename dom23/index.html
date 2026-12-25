@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<!doctype html><html lang="ru"><head><link rel="icon" href="../favicon.svg"><link rel="preload" as="script" href="room3.js" fetchpriority="high"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Дом 101 • Интерьер</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:radial-gradient(ellipse at 48% 42%,#faf9f5,#e4e0d8);color:#293a35;font:14px Arial,sans-serif;overflow:hidden;user-select:none}#view{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}#view:active{cursor:grabbing}header,footer,.row,button,.brand,.panel{display:flex;align-items:center}header,footer{position:absolute;left:0;right:0;justify-content:space-between;padding:0 3vw;pointer-events:none}header{top:max(22px,env(safe-area-inset-top))}footer{bottom:max(24px,env(safe-area-inset-bottom))}header>*,footer>*{pointer-events:auto}.row{gap:4px;padding:5px}.panel,.row,.tag,#list,#joy,#note{background:#fffffcf2;box-shadow:0 4px 18px #3e372013,0 1px 3px #312d2010;border:1px solid #fff;border-radius:17px;backdrop-filter:blur(10px)}
@@ -39,7 +39,7 @@ header a.brand{color:inherit;text-decoration:none;display:flex}
 <div id="loading"><img src="house.jpg" alt="Дом 101"><strong>Дом 101 · 3D-тур</strong><progress id="bar" max="1" value="0"></progress><div id="statusText">Загрузка модели…</div><button hidden id="again" onclick="location.reload()">Повторить</button></div><div id="error" hidden>Для просмотра нужен WebGL 2. Откройте страницу в современном браузере с аппаратным ускорением.</div>
 <script>const el=id=>document.getElementById(id),label=el('statusText'),bar=el('bar')
 el('share').onclick=async()=>{
- const url=location.href.split(/[?#]/)[0]
+ const url=new URL('./',location.href).href
  try{if(navigator.share)return await navigator.share({title:'Дом 101',url})}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);alert('Ссылка скопирована')}catch{prompt('Скопируйте ссылку',url)}
 }
@@ -50,7 +50,7 @@ async function getAsset(file,read){
   function reset(){clearTimeout(timer);timer=setTimeout(()=>ctrl.abort(),45000)}
   try{
    reset()
-   const response=await fetch(file,{signal:ctrl.signal,cache:attempt?'reload':'default'})
+   const response=await fetch(file,{priority:file==='sky3.bin'?'high':'low',signal:ctrl.signal,cache:attempt?'reload':'default'})
    if(!response.ok)throw Error(file)
    return await read(response,reset)
   }catch(err){
@@ -62,7 +62,9 @@ async function getAsset(file,read){
 async function boot(){
  const conn=navigator.connection
  const light=matchMedia('(pointer:coarse)').matches||innerWidth<=760||conn?.saveData||['slow-2g','2g','3g'].includes(conn?.effectiveType)
- const m=await getAsset('manifest.json',r=>r.json()),original=m.main.concat(light?m.touch:m.large),fast=!!window.DecompressionStream,jobs=fast?[["quick101.bin",4731943,null]]:original.slice(),data={}
+ const fast=!!window.DecompressionStream,data={}
+ const manifest=getAsset('manifest.json',r=>r.json()).then(m=>m.main.concat(light?m.touch:m.large))
+ const jobs=fast?[["p0.bin", 1067957, null], ["p1.bin", 964847, null], ["p2.bin", 1440040, null]]:(await manifest).slice()
  let total=jobs.reduce((a,b)=>a+b[1],0),done=0
  async function worker(){
  while(jobs.length){
@@ -92,22 +94,30 @@ async function boot(){
  data[key]=type==='json'?JSON.parse(new TextDecoder().decode(b)):type==='raw'?b:URL.createObjectURL(new Blob([b],{type}))
  }
  }}
- await Promise.all([worker(),worker(),worker(),worker(),new Promise((resolve,reject)=>{let s=document.createElement('script');const timer=setTimeout(()=>reject(Error('model.js')),90000);s.onload=()=>{clearTimeout(timer);resolve()};s.onerror=()=>{clearTimeout(timer);reject(Error('model.js'))};s.src='fast101.js';document.head.append(s)})])
- label.textContent='Подготовка интерьера…'
- await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
- startHouse(data)
+ const sky=fast?getAsset('sky3.bin',async r=>{data.sky=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}):Promise.resolve()
+ const assets=Promise.all([sky,worker(),worker(),worker()]).then(()=>{label.textContent='Подготовка интерьера…'})
+ const code=new Promise((resolve,reject)=>{
+  const s=document.createElement('script')
+  const timer=setTimeout(()=>reject(Error('room3.js')),90000)
+  s.onload=()=>{clearTimeout(timer);resolve()}
+  s.onerror=()=>{clearTimeout(timer);reject(Error('room3.js'))}
+  s.fetchPriority="high";s.src='room3.js';document.head.append(s)
+ })
+ data.zone=Number(new URLSearchParams(location.search).get('zone')??-1)
+ await Promise.all([assets,Promise.all([code,sky]).then(()=>startHouse(data,assets))])
  if(fast){
  const next=()=>new Promise(r=>requestAnimationFrame(r))
  async function improve(){
  while(!el('loading').hidden)await next()
  await next()
- const queue=original.filter(a=>a[2].some(e=>e[1].startsWith('image')))
+ const queue=(await manifest).filter(a=>a[2].some(e=>e[1].startsWith('image')||e[0]==='rooitou_park'))
  async function run(){
  while(queue.length){
  const [file,size,entries]=queue.shift()
  const b=await getAsset(file,async r=>{let b=await r.blob();if(b.size!==size)throw Error(file);return b})
  for(const [k,type,pos,len] of entries){
- if(!type.startsWith('image'))continue
+ if(k==='rooitou_park'){window.finishSky(await b.slice(pos,pos+len).arrayBuffer());await next();continue}
+ if(k==='draw'||!type.startsWith('image'))continue
  const url=URL.createObjectURL(b.slice(pos,pos+len,type))
  await upgrade(k,url);URL.revokeObjectURL(data[k]);data[k]=url;await next()
  }
@@ -116,7 +126,8 @@ async function boot(){
  }
  improve().catch(console.error)
  }
- if(location.hash==='#walk')el('walk').click()
+ if(location.hash==='#walk'&&!(Number.isInteger(data.zone)&&data.zone>=0&&data.zone<5))el('walk').click()
 }
 boot().catch(e=>{console.error(e);label.textContent=el('error').hidden?'Не удалось загрузить модель. Проверьте соединение.':el('error').textContent;bar.hidden=true;el('again').hidden=false})
 </script></body></html>
+
