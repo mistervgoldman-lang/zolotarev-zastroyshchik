@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><link rel="icon" href="../favicon.svg"><link rel="preload" as="script" href="room3.js" fetchpriority="high"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<!doctype html><html lang="ru"><head><link rel="icon" href="../favicon.svg"><link rel="preload" as="script" href="room4.js" fetchpriority="high"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Дом 101 • Интерьер</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:radial-gradient(ellipse at 48% 42%,#faf9f5,#e4e0d8);color:#293a35;font:14px Arial,sans-serif;overflow:hidden;user-select:none}#view{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}#view:active{cursor:grabbing}header,footer,.row,button,.brand,.panel{display:flex;align-items:center}header,footer{position:absolute;left:0;right:0;justify-content:space-between;padding:0 3vw;pointer-events:none}header{top:max(22px,env(safe-area-inset-top))}footer{bottom:max(24px,env(safe-area-inset-bottom))}header>*,footer>*{pointer-events:auto}.row{gap:4px;padding:5px}.panel,.row,.tag,#list,#joy,#note{background:#fffffcf2;box-shadow:0 4px 18px #3e372013,0 1px 3px #312d2010;border:1px solid #fff;border-radius:17px;backdrop-filter:blur(10px)}
@@ -39,7 +39,7 @@ header a.brand{color:inherit;text-decoration:none;display:flex}
 <div id="loading"><img src="house.jpg" alt="Дом 101"><strong>Дом 101 · 3D-тур</strong><progress id="bar" max="1" value="0"></progress><div id="statusText">Загрузка модели…</div><button hidden id="again" onclick="location.reload()">Повторить</button></div><div id="error" hidden>Для просмотра нужен WebGL 2. Откройте страницу в современном браузере с аппаратным ускорением.</div>
 <script>const el=id=>document.getElementById(id),label=el('statusText'),bar=el('bar')
 el('share').onclick=async()=>{
- const url=new URL('./',location.href).href
+ const url=embedded?parent.location.href:location.href
  try{if(navigator.share)return await navigator.share({title:'Дом 101',url})}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);alert('Ссылка скопирована')}catch{prompt('Скопируйте ссылку',url)}
 }
@@ -59,6 +59,16 @@ async function getAsset(file,read){
   }finally{clearTimeout(timer)}
  }
 }
+const embedded=self!==top&&window.name==='tour101'&&window.frameElement?.parentElement?.id==='tourBox'
+const activation=embedded?new Promise(resolve=>{
+ const frame=window.frameElement
+ function launch(){if(frame?.dataset.open==='yes')resolve(Number(frame.dataset.zone))}
+ frame.addEventListener('tourstart',launch)
+ el('again').onclick=()=>parent.location.reload()
+ document.querySelector('a.brand').onclick=e=>{e.preventDefault();parent.history.back()}
+ launch()
+ frame.dispatchEvent(new Event('tourload'))
+}):Promise.resolve(Number(new URLSearchParams(location.search).get('zone')??-1))
 async function boot(){
  const conn=navigator.connection
  const light=matchMedia('(pointer:coarse)').matches||innerWidth<=760||conn?.saveData||['slow-2g','2g','3g'].includes(conn?.effectiveType)
@@ -96,14 +106,15 @@ async function boot(){
  }}
  const sky=fast?getAsset('sky3.bin',async r=>{data.sky=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}):Promise.resolve()
  const assets=Promise.all([sky,worker(),worker(),worker()]).then(()=>{label.textContent='Подготовка интерьера…'})
+ assets.catch(()=>{})
  const code=new Promise((resolve,reject)=>{
   const s=document.createElement('script')
-  const timer=setTimeout(()=>reject(Error('room3.js')),90000)
+  const timer=setTimeout(()=>reject(Error('room4.js')),90000)
   s.onload=()=>{clearTimeout(timer);resolve()}
-  s.onerror=()=>{clearTimeout(timer);reject(Error('room3.js'))}
-  s.fetchPriority="high";s.src='room3.js';document.head.append(s)
+  s.onerror=()=>{clearTimeout(timer);reject(Error('room4.js'))}
+  s.fetchPriority="high";s.src='room4.js';document.head.append(s)
  })
- data.zone=Number(new URLSearchParams(location.search).get('zone')??-1)
+ code.catch(()=>{});data.zone=await activation
  await Promise.all([assets,Promise.all([code,sky]).then(()=>startHouse(data,assets))])
  if(fast){
  const next=()=>new Promise(r=>requestAnimationFrame(r))
@@ -126,7 +137,7 @@ async function boot(){
  }
  improve().catch(console.error)
  }
- if(location.hash==='#walk'&&!(Number.isInteger(data.zone)&&data.zone>=0&&data.zone<5))el('walk').click()
+ if(location.hash==='#walk'&&!(Number.isInteger(data.zone)&&data.zone>=0&&data.zone<6))el('walk').click()
 }
 boot().catch(e=>{console.error(e);label.textContent=el('error').hidden?'Не удалось загрузить модель. Проверьте соединение.':el('error').textContent;bar.hidden=true;el('again').hidden=false})
 </script></body></html>
