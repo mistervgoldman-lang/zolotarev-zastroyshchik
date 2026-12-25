@@ -62,13 +62,13 @@ async function getAsset(file,read){
 async function boot(){
  const conn=navigator.connection
  const light=matchMedia('(pointer:coarse)').matches||innerWidth<=760||conn?.saveData||['slow-2g','2g','3g'].includes(conn?.effectiveType)
- const m=await getAsset('manifest.json',r=>r.json()),jobs=m.main.concat(light?m.touch:m.large),data={}
+ const m=await getAsset('manifest.json',r=>r.json()),original=m.main.concat(light?m.touch:m.large),fast=!!window.DecompressionStream,jobs=fast?[["quick101.bin",4731943,null]]:original.slice(),data={}
  let total=jobs.reduce((a,b)=>a+b[1],0),done=0
  async function worker(){
  while(jobs.length){
- const [file,size,entries]=jobs.shift()
+ let [file,size,entries]=jobs.shift()
  let last=0
- const buf=await getAsset(file,async(res,reset)=>{
+ let buf=await getAsset(file,async(res,reset)=>{
   const reader=res.body.getReader(),bytes=new Uint8Array(size)
   let n=0
   for(;;){
@@ -82,16 +82,40 @@ async function boot(){
   if(n!==size)throw Error(file)
   return bytes
  })
+ if(!entries){
+ buf=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+ let end=buf.indexOf(10);entries=JSON.parse(new TextDecoder().decode(buf.subarray(0,end)));buf=buf.subarray(end+1);size=buf.length
+ }
  for(const [key,type,pos,len] of entries){
  if(pos<0||pos+len>size)throw Error(key)
  let b=buf.slice(pos,pos+len)
  data[key]=type==='json'?JSON.parse(new TextDecoder().decode(b)):type==='raw'?b:URL.createObjectURL(new Blob([b],{type}))
  }
  }}
- await Promise.all([worker(),worker(),worker(),worker(),new Promise((resolve,reject)=>{let s=document.createElement('script');const timer=setTimeout(()=>reject(Error('model.js')),90000);s.onload=()=>{clearTimeout(timer);resolve()};s.onerror=()=>{clearTimeout(timer);reject(Error('model.js'))};s.src='model.js?v=101';document.head.append(s)})])
+ await Promise.all([worker(),worker(),worker(),worker(),new Promise((resolve,reject)=>{let s=document.createElement('script');const timer=setTimeout(()=>reject(Error('model.js')),90000);s.onload=()=>{clearTimeout(timer);resolve()};s.onerror=()=>{clearTimeout(timer);reject(Error('model.js'))};s.src='fast101.js';document.head.append(s)})])
  label.textContent='Подготовка интерьера…'
  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
  startHouse(data)
+ if(fast){
+ const next=()=>new Promise(r=>requestAnimationFrame(r))
+ async function improve(){
+ while(!el('loading').hidden)await next()
+ await next()
+ const queue=original.filter(a=>a[2].some(e=>e[1].startsWith('image')))
+ async function run(){
+ while(queue.length){
+ const [file,size,entries]=queue.shift()
+ const b=await getAsset(file,async r=>{let b=await r.blob();if(b.size!==size)throw Error(file);return b})
+ for(const [k,type,pos,len] of entries){
+ if(!type.startsWith('image'))continue
+ const url=URL.createObjectURL(b.slice(pos,pos+len,type))
+ await upgrade(k,url);URL.revokeObjectURL(data[k]);data[k]=url;await next()
+ }
+ }}
+ await Promise.all([run(),run()]);document.body.dataset.hd='ready'
+ }
+ improve().catch(console.error)
+ }
  if(location.hash==='#walk')el('walk').click()
 }
 boot().catch(e=>{console.error(e);label.textContent=el('error').hidden?'Не удалось загрузить модель. Проверьте соединение.':el('error').textContent;bar.hidden=true;el('again').hidden=false})
