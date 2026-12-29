@@ -1,0 +1,66 @@
+.house-grid .house-card-image{height:auto;aspect-ratio:auto;display:block}
+.house-grid .house-card-image>img{display:block;width:100%;height:auto;position:static;object-fit:contain;transform:none;aspect-ratio:auto 1100 / 619}
+.house-grid .house-card:hover .house-card-image>img{transform:none}
+.map-inner{position:relative;width:100%;min-width:0}
+.map-inner>img{width:100%;display:block;height:auto}
+#hotspot-photo{display:block;aspect-ratio:3/2;overflow:hidden}
+#hotspot-photo img{width:100%;display:block}
+@media(max-width:600px){.hotspot-map{padding:7px}.map-inner .hotspot{width:30px;height:30px;margin:-15px}}
+
+#bath-options:not([hidden]){display:flex;gap:8px;flex-wrap:wrap}
+#bath-options button{background:white;color:var(--green);border:1px solid var(--green);padding:10px 14px;min-height:44px;font:inherit;font-size:15px;font-weight:650;cursor:pointer}
+#bath-options button[aria-pressed=true]{color:white;background:var(--green)}
+@media(max-width:600px){.house-card-image.closer3 .photo-badge{top:auto;bottom:10px;left:10px}.house-card-image.closer3 .round-arrow{bottom:10px;right:10px}}
+@media(max-width:440px){#bath-options button{font-size:14px;padding:8px 10px}}
+#tourBox{position:fixed;inset:0;background:#f5f4ed;color:#234f43;z-index:2147483640}
+#tourBox[hidden]{display:none}
+#tourBox>div{height:100%;display:grid;place-content:center;justify-items:center;gap:18px}
+#tourBox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+#tourBox.loaded iframe{visibility:visible}
+#tourBox button{padding:10px;font:inherit;text-decoration:underline}
+
+.home-hero .hero-actions .tour101 { background:transparent; color:var(--green); gap:8px }
+.home-hero .hero-actions .button { white-space:normal; text-align:center; padding-inline:15px }
+.home-hero .hero-actions .video-visit { border:1px solid var(--green); background:transparent; color:var(--green) }
+.home-hero .hero-actions .video-visit:hover { color:white; background:var(--green) }
+.home-hero .hero-content > * { min-width:0 }
+#location .source-site { grid-template-columns:minmax(0,1fr) }
+#location .source-site img { max-height:none }
+.source-site figcaption > strong { margin:6px 0 18px }
+.plot-key { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; margin:0 0 12px; list-style:none; padding:0 }
+.plot-key li { border-top:1px solid var(--line); padding:14px 0 4px }
+.plot-key li strong { font-size:16px; margin-bottom:6px }
+.source-site figcaption > p:last-child { font-size:14px }
+.steps.three-cards { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.steps.check-columns { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.check-columns ul { list-style:none; margin:0; padding:0 }
+.check-columns li { padding:12px 0 12px 28px; position:relative; border-bottom:1px solid var(--line) }
+.check-columns li:last-child { border-bottom:0; padding-bottom:0 }
+.check-columns li::before { content:'✓'; color:var(--green); position:absolute; left:0; font-weight:700 }
+.check-columns li,.three-cards .step p { font-size:16px; line-height:1.6 }
+.three-cards .step h3,.check-columns h3 { color:var(--green); font-size:20px }
+#remote-purchase { padding-top:0 }
+#floorplan .hotspot-wrap { margin-top:0 }
+#floorplan .section-heading a { color:var(--green); text-decoration:underline; text-underline-offset:3px }
+.plan-docs { margin-top:24px; border-block:1px solid var(--line) }
+.plan-docs summary { cursor:pointer; padding:18px 0; font-size:18px; font-weight:650; color:var(--green) }
+.plan-docs .detail-plan { padding-bottom:24px }
+.plan-docs .detail-document-links { flex-wrap:wrap; gap:16px }
+.plan-docs .detail-document-links a { display:inline-block; margin-right:12px }
+#facades { padding-top:0 }
+.property-views button > img,.detail-hero-image > img { display:block; object-fit:contain; height:auto; width:100%; aspect-ratio:auto 1100 / 619; transform:none }
+.property-views button:hover > img { transform:none }
+.detail-hero .detail-hero-image { aspect-ratio:auto; min-height:0; align-self:center }
+.property-views figure { min-width:0 }
+#facades .property-views { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+@media(max-width:1000px){
+  .plot-key { grid-template-columns:1fr 1fr }
+  .steps.three-cards { grid-template-columns:1fr }
+}
+@media(max-width:700px){
+  .steps.check-columns,.plot-key,#facades .property-views { grid-template-columns:minmax(0,1fr) }
+  .plot-key { gap:8px }
+  .plan-docs summary { font-size:16px }
+  .home-hero .hero-actions .tour101 { margin:4px auto 0 }
+  .check-columns li,.three-cards .step p { font-size:15px }
+}
