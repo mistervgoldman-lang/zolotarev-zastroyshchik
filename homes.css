@@ -142,3 +142,8 @@ body .comparison-table :is(th,td){padding-block:11px}
  body .comparison-table :is(th,td){padding-block:9px}
  body .hotspot-card p,body .hero-content p{line-height:1.5}
 }
+
+#house-comparison .comparison-wrap{margin-top:0}
+.view-pin::before{width:clamp(6px,1.15cqw,9px);opacity:.38;border:1px solid white;box-shadow:0 0 0 1px #31594633}
+.view-pin[aria-pressed=true]::before{opacity:.68;box-shadow:0 0 0 2px #b88a4336}
+.view-pin:is(.over,:focus-visible,:active)::before{opacity:1;transform:scale(1.35);box-shadow:0 0 0 4px #d1933045}
