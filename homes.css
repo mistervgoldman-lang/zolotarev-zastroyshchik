@@ -129,3 +129,16 @@ li[data-room][aria-pressed=true] .room-key{background:#916b27}
 #room-views button.over,#room-views button:active{color:white;background:#916327;border-color:#916327}
 @media(prefers-reduced-motion:reduce){.view-pin::before,.room-overlay path{transition:none}}
 
+
+/* Compact body copy and tabular data */
+body p,body .hotspot-card p,body .technology-copy,body .section-heading p,body .value-note p,
+body .contact-section p,body .footer-bottom p,body .hero-content p,
+body .spec-list p,body .faq-list p,body .detail-spec-grid p{line-height:1.6}
+body .check-columns li,body .three-cards .step p,body .about-layout p.lead{line-height:1.5}
+body .comparison-table :is(th,td),body .room-table,body .explication li,
+body .plot-map-side dl>div,body .detail-price-box dl>div{line-height:1.5}
+body .comparison-table :is(th,td){padding-block:11px}
+@media(max-width:980px){
+ body .comparison-table :is(th,td){padding-block:9px}
+ body .hotspot-card p,body .hero-content p{line-height:1.5}
+}
