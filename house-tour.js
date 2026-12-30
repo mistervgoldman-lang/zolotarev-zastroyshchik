@@ -1,33 +1,75 @@
 (()=>{
-const a=document.getElementById('hotspot-photo'),img=a.querySelector('img')
-a.href='/zolotarev-zastroyshchik/dom23/?zone=0#walk'
-const bathOptions=document.getElementById('bath-options')
-function selectBath(shower){
- const name=shower?'Душевая кабина 900 × 900 мм':'Ванна и раковина'
- img.src=shower?'/zolotarev-zastroyshchik/dom23/shower.jpg?v=6':'/zolotarev-zastroyshchik/dom23/bath.jpg?v=6'
- img.alt=name
- a.href='/zolotarev-zastroyshchik/dom23/?zone='+(shower?5:2)+'#walk'
- a.setAttribute('aria-label','Открыть в 3D · '+name)
- bathOptions.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===Number(shower))))
-}
-bathOptions.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>selectBath(j===1))
-const views=['kitchen101','bedroom','bath','storage','yard']
-document.querySelectorAll('[data-hotspot]').forEach(btn=>{
- const i=Number(btn.dataset.hotspot)
- const update=()=>{
- btn.setAttribute('aria-pressed',String(btn.classList.contains('active')))
- if(!btn.classList.contains('active'))return
- bathOptions.hidden=i!==2
- if(i===2){selectBath(false);return}
- img.src='/zolotarev-zastroyshchik/dom23/'+views[i]+'.jpg?v=6'
- img.alt=btn.getAttribute('aria-label').replace('Показать описание: ','')
- a.href='/zolotarev-zastroyshchik/dom23/?zone='+i+'#walk'
+const rooms=[
+ ['Кухня-гостиная','29,52','Из гостиной можно выйти во двор. Вдоль двух стен кухни расположены рабочие поверхности, у окна стоит обеденный стол.',[[0,'Гостиная'],[6,'Столовая'],[7,'Кухня'],[20,'К столу'],[21,'ТВ-зона'],[4,'Выход во двор']],'M801 111H1118V805H845V393H801Z'],
+ ['Спальня 1','13,39','Двуспальная кровать с прикроватными тумбами. Окно выходит на боковую сторону дома.',[[1,'От двери'],[8,'К окну']],'M135 111H459V393H135Z'],
+ ['Спальня 2','13,30','Напротив кровати расположен встроенный шкаф с нишей для телевизора и нижними ящиками.',[[9,'Кровать'],[10,'Шкаф и ТВ']],'M469 111H792V393H469Z'],
+ ['Детская','13,01','Письменный стол у окна, выдвижные ящики для учебных принадлежностей и полка для книг. У соседней стены стоит кровать.',[[11,'Рабочее место'],[12,'Кровать']],'M135 530H458V805H135Z'],
+ ['Гардеробная','3,59','На открытых полках удобно хранить бельё и коробки. В центральной секции предусмотрена штанга для одежды.',[[3,'От входа'],[13,'От окна']],'M135 402H344V520H135Z'],
+ ['Коридор','4,55','Из коридора можно пройти в три спальни, ванную и гардеробную.',[[14,'К гардеробной'],[15,'К холлу']],'M353 402H616V520H353Z'],
+ ['Холл','10,53','Справа от входа расположен шкаф с зеркалом до потолка. Из холла можно пройти в кухню-гостиную и спальное крыло.',[[16,'Прихожая'],[17,'От входа']],'M626 402H835V553H751V697H835V805H626Z'],
+ ['Гостевой санузел','1,35','Небольшой санузел с умывальником и зеркалом рядом с главным входом.',[[18,'От двери'],[19,'Умывальник']],'M761 563H835V687H761Z'],
+ ['Ванная комната','6,00','Ванна и отдельная душевая кабина 900 × 900 мм. Рядом с тумбой под раковиной предусмотрено место для стиральной машины.',[[2,'Ванна'],[5,'Душевая'],[22,'Отделка']],'M468 530H616V805H468Z']
+]
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+const a=$('#hotspot-photo'),img=a.querySelector('img'),options=$('#room-views'),chooser=$('#room-choice')
+const map=$('.map-inner'),label=k=>rooms[k][0]+' · '+rooms[k][1]+' м²'
+let current=-1
+function selectAngle(k,index){
+ const [zone,name]=rooms[k][3][index]
+ img.src='/zolotarev-zastroyshchik/dom23/views/room-'+zone+'.webp'
+ img.alt=rooms[k][0]+' — '+name
+ a.href='/zolotarev-zastroyshchik/dom23/?zone='+zone+'#walk'
  a.setAttribute('aria-label','Открыть в 3D · '+img.alt)
+ Array.from(options.children).forEach((el,j)=>el.setAttribute('aria-pressed',j===index))
+}
+function choose(k){
+ if(current===k)return
+ current=k
+ chooser.value=String(k)
+ all('[data-room]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.room)===k))
+ $('#hotspot-title').textContent=label(k)
+ $('#hotspot-text').textContent=rooms[k][2]
+ options.replaceChildren(...rooms[k][3].map((item,j)=>{
+  const button=document.createElement('button')
+  button.type='button';button.textContent=item[1];button.onclick=()=>selectAngle(k,j)
+  return button
+ }))
+ selectAngle(k,0)
+}
+function activate(k,el){
+ choose(k)
+ const modal=el.closest('dialog')
+ if(modal)modal.close()
+ if(modal||el.closest('.explication')){
+  requestAnimationFrame(()=>{map.closest('.hotspot-wrap').scrollIntoView({block:'center',behavior:'instant'});a.focus({preventScroll:true})})
  }
- new MutationObserver(update).observe(btn,{attributes:true,attributeFilter:['class']})
- btn.addEventListener('click',update)
- update()
-})
+}
+function bind(el,k){
+ el.dataset.room=k
+ el.setAttribute('role','button');el.setAttribute('aria-label',label(k));el.tabIndex=0
+ el.addEventListener('click',()=>activate(k,el))
+ el.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();activate(k,el)}})
+ el.addEventListener('pointerenter',()=>all('[data-room="'+k+'"]').forEach(x=>x.classList.add('over')))
+ el.addEventListener('pointerleave',()=>all('.over[data-room]').forEach(x=>x.classList.remove('over')))
+}
+rooms.forEach((room,k)=>chooser.add(new Option((k+1)+'. '+label(k),k)))
+chooser.onchange=()=>choose(Number(chooser.value))
+for(const target of all('.map-inner,.zoom-plan')){
+ const overlay=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ overlay.setAttribute('viewBox','0 0 1220 950')
+ overlay.setAttribute('aria-label','Выберите помещение на плане')
+ overlay.classList.add('room-overlay')
+ rooms.forEach((room,k)=>{
+  const path=document.createElementNS(overlay.namespaceURI,'path')
+  path.setAttribute('d',room[4]);bind(path,k);overlay.append(path)
+ })
+ target.append(overlay)
+}
+for(const list of all('.explication ol,.plan-viewer-legend ol'))Array.from(list.children).forEach(bind)
+choose(0)
+
+
+
 const base=new URL('/zolotarev-zastroyshchik/',location.href)
 const title=document.title
 let box,frame,opener,previousOverflow,watchdog,restoring=false
@@ -39,7 +81,7 @@ function prepare(){
  box.querySelector('button').onclick=()=>history.back()
  frame=document.createElement('iframe')
  frame.name='tour101';frame.title='Дом 101 · Прогулка в 3D'
- frame.src=new URL('/zolotarev-zastroyshchik/dom23/?tour=4#walk',base).href
+ frame.src=new URL('/zolotarev-zastroyshchik/dom23/?tour=9#walk',base).href
  frame.addEventListener('tourload',()=>{
   clearTimeout(watchdog);box.classList.add('loaded')
   if(!box.hidden)frame.focus()

@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><link rel="icon" href="../favicon.svg"><link rel="preload" as="script" href="room4.js?v=6" fetchpriority="high"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<!doctype html><html lang="ru"><head><link rel="icon" href="../favicon.svg"><link rel="preload" as="script" href="room4.js?v=9" fetchpriority="high"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Дом 101 • Интерьер</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:radial-gradient(ellipse at 48% 42%,#faf9f5,#e4e0d8);color:#293a35;font:14px Arial,sans-serif;overflow:hidden;user-select:none}#view{display:block;width:100vw;height:100dvh;touch-action:none;cursor:grab}#view:active{cursor:grabbing}header,footer,.row,button,.brand,.panel{display:flex;align-items:center}header,footer{position:absolute;left:0;right:0;justify-content:space-between;padding:0 3vw;pointer-events:none}header{top:max(22px,env(safe-area-inset-top))}footer{bottom:max(24px,env(safe-area-inset-bottom))}header>*,footer>*{pointer-events:auto}.row{gap:4px;padding:5px}.panel,.row,.tag,#list,#joy,#note{background:#fffffcf2;box-shadow:0 4px 18px #3e372013,0 1px 3px #312d2010;border:1px solid #fff;border-radius:17px;backdrop-filter:blur(10px)}
@@ -113,7 +113,7 @@ async function boot(){
   const timer=setTimeout(()=>reject(Error('room4.js')),90000)
   s.onload=()=>{clearTimeout(timer);resolve()}
   s.onerror=()=>{clearTimeout(timer);reject(Error('room4.js'))}
-  s.fetchPriority="high";s.src='room4.js?v=6';document.head.append(s)
+  s.fetchPriority="high";s.src='room4.js?v=9';document.head.append(s)
  })
  code.catch(()=>{});data.zone=await activation
  await Promise.all([assets,Promise.all([code,sky]).then(()=>startHouse(data,assets))])
@@ -138,7 +138,7 @@ async function boot(){
  }
  improve().catch(console.error)
  }
- if(location.hash==='#walk'&&!(Number.isInteger(data.zone)&&data.zone>=0&&data.zone<6))el('walk').click()
+ if(location.hash==='#walk'&&!(Number.isInteger(data.zone)&&data.zone>=0&&data.zone<23))el('walk').click()
 }
 boot().catch(e=>{console.error(e);label.textContent=el('error').hidden?'Не удалось загрузить модель. Проверьте соединение.':el('error').textContent;bar.hidden=true;el('again').hidden=false})
 </script></body></html>
