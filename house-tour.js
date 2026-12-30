@@ -15,11 +15,11 @@ const a=$('#hotspot-photo'),img=a.querySelector('img'),options=$('#room-views'),
 const map=$('.map-inner'),label=k=>rooms[k][0]+' · '+rooms[k][1]+' м²'
 // Coordinates in the floor plan viewBox. Offset close viewpoints to clear the area labels.
 const points={
- 0:[1035,318,-145],7:[1062,481,118],20:[950,680,-51],
- 1:[395,337,-134],8:[407,218,169],9:[546,338,-46],10:[723,328,-137],
- 11:[401,573,125],12:[334,723,-143],3:[299,439,149],13:[175,439,22],
- 14:[568,459,-178],15:[399,454,4],16:[674,641,26],17:[683,762,-82],
- 18:[798,577,56],19:[798,686,-55],2:[502,563,74],5:[544,736,-76],22:[587,617,46]
+ 0:[1035,318],7:[1062,481],20:[950,680],
+ 1:[395,337],8:[407,218],9:[546,338],10:[723,328],
+ 11:[401,573],12:[334,723],3:[299,439],13:[175,439],
+ 14:[568,459],15:[399,454],16:[674,641],17:[683,762],
+ 18:[798,577],19:[798,686],2:[502,563],5:[544,736],22:[587,617]
 }
 let current=-1
 function highlight(k,zone,on){
@@ -77,13 +77,11 @@ function bind(el,k){
  hover(el,k)
 }
 function makePin(k,[zone,name],index){
- const pin=document.createElement('button'),[x,y,angle]=points[zone]
+ const pin=document.createElement('button'),[x,y]=points[zone]
  pin.type='button';pin.className='view-pin';pin.dataset.view=zone
  pin.title=rooms[k][0]+' — '+name
  pin.setAttribute('aria-label',pin.title)
  pin.style.left=x/1220*100+'%';pin.style.top=y/950*100+'%'
- pin.style.setProperty('--direction',angle+'deg')
- pin.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5 20 12 5 18.5 8 12Z" fill="currentColor"/></svg>'
  pin.onclick=()=>activate(k,pin,index)
  hover(pin,k,zone)
  return pin

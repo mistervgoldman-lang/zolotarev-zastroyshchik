@@ -121,17 +121,11 @@ li[data-room][aria-pressed=true] .room-key{background:#916b27}
  width:clamp(23px,5.6cqw,38px);aspect-ratio:1;border:0;border-radius:50%;
  background:transparent;color:#174536;cursor:pointer;touch-action:manipulation
 }
-.view-pin svg{
- width:clamp(16px,4.1cqw,29px);height:auto;box-sizing:border-box;pointer-events:none;
- background:#fff;border:1.5px solid #34614e;border-radius:50%;box-shadow:0 1px 5px #192e2340;
- transition:transform .15s,background .15s,box-shadow .15s
-}
-.view-pin svg path{transform-origin:center;transform:rotate(var(--direction))}
-.view-pin[aria-pressed=true] svg{background:#164f3b;border-color:white;color:white;box-shadow:0 0 0 3px #164f3b48}
-.view-pin:is(.over,:focus-visible) svg,.view-pin:active svg{
- background:#966521;border-color:white;color:white;transform:scale(1.13);box-shadow:0 0 0 4px #a3732a47
-}
+
+.view-pin::before{content:"";box-sizing:border-box;width:clamp(9px,1.9cqw,14px);aspect-ratio:1;border:1.6px solid white;border-radius:50%;background:#386451;box-shadow:0 0 0 3px #31594624,0 1px 4px #18352b45;transition:box-shadow .16s,transform .16s,background .16s}
+.view-pin[aria-pressed=true]::before{background:#ae7624;box-shadow:0 0 0 4px #b88a4350,0 0 0 7px #b88a4320}
+.view-pin:is(.over,:focus-visible,:active)::before{background:#d19330;transform:scale(1.2);box-shadow:0 0 0 4px #d1933055,0 0 12px #a97122aa}
 .view-pin:focus-visible{outline:2px solid #714808;outline-offset:1px}
 #room-views button.over,#room-views button:active{color:white;background:#916327;border-color:#916327}
-@media(prefers-reduced-motion:reduce){.view-pin svg,.room-overlay path{transition:none}}
+@media(prefers-reduced-motion:reduce){.view-pin::before,.room-overlay path{transition:none}}
 
